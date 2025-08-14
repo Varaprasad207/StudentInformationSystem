@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Management - Add Grades</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Lato" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{{url_for('static', filename='style.css')}}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#myPage">
+                <h2 class="mb-0">Student Management</h2>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <h2 class="text-white mb-0 ms-auto">WELCOME TO Student Management</h2>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h2 class="card-title text-center mb-4">Add Grade</h2>
+                        
+                        <form onsubmit="return false;">
+                            <div class="mb-3">
+                                <label for="rollno" class="form-label">Roll Number</label>
+                                <input type="text" class="form-control" id="rollno" placeholder="18itxxx">
+                                <div class="form-text">Enter the student's roll number</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="semno" class="form-label">Semester Number</label>
+                                <input type="text" class="form-control" id="semno" placeholder="1 or 2 ..">
+                                <div class="form-text">Enter the semester number</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="dict" class="form-label">Grades (JSON Format)</label>
+                                <textarea class="form-control" id="dict" rows="3" placeholder='{"subject1": "A", "subject2": "B+"}'></textarea>
+                                <div class="form-text">Enter grades in JSON format</div>
+                            </div>
+
+                            <div class="d-grid">
+                                <button class="btn btn-primary btn-lg" type="submit" onclick="sendJSON()">
+                                    Submit Grades
+                                </button>
+                            </div>
+
+                            {% if post['error'] != "" %}
+                            <div class="alert alert-danger mt-3">
+                                {{ post['error'] }}
+                            </div>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function sendJSON() { 
+            let vurl = window.location.href;
+            let username = vurl.split('/')[4];
+            let usertype = vurl.split('/')[3];
+            let rollno = document.querySelector('#rollno'); 
+            let semno = document.querySelector('#semno'); 
+            let Dict = document.querySelector('#dict');  
+            
+            let xhr = new XMLHttpRequest(); 
+            let url = "/" + usertype + "/api/AddGrade/"; 
+            
+            xhr.open("POST", url, true); 
+            xhr.setRequestHeader("Content-Type", "application/json"); 
+            
+            xhr.onreadystatechange = function () { 
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        window.location = '/' + usertype + '/' + username + '/Asuccess';
+                    } else {
+                        window.location = '/' + usertype + '/' + username + '/Aerror';
+                    }
+                }
+            }; 
+            
+            var data = JSON.stringify({
+                "rollno": rollno.value,
+                "semno": semno.value,
+                "dict": Dict.value,
+                "username": username
+            }); 
+            
+            xhr.send(data); 
+        } 
+    </script>
+</body>
+</html>

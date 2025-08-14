@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management - Login</title>
+    <link rel="shortcut icon" href="https://lh3.googleusercontent.com/MpnmfR3zYPTojA03QbhGgwIHucmH5s4G2vbIlADYhODL488MQt_BuVztv9LYmJbhwkScYN0DIXuh4d10YMsLbWXT">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        .role-card {
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .role-card:hover {
+            transform: translateY(-5px);
+        }
+        .login-section {
+            display: none;
+        }
+        .login-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+	<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#myPage">
+              <h2 class="text-white mb-0 mx-auto">Student Management</h2>
+            </a>
+
+            <!-- Toggle button for mobile -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="login">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="register">Register</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="container py-5">
+        <div class="row justify-content-center min-vh-100">
+            <!-- Left Column -->
+            <div class="col-md-6 mb-4 mb-md-0">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h2 class="text-center mb-4">Select Your Role</h2>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="card role-card" onclick="showLogin('Admin')">
+                                    <div class="card-body d-flex align-items-center">
+                                        <i class="fas fa-user-shield fs-4 me-3 text-primary"></i>
+                                        <h5 class="mb-0">Administrator</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="card role-card" onclick="showLogin('Faculty')">
+                                    <div class="card-body d-flex align-items-center">
+                                        <i class="fas fa-chalkboard-teacher fs-4 me-3 text-danger"></i>
+                                        <h5 class="mb-0">Faculty</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="card role-card" onclick="showLogin('Student')">
+                                    <div class="card-body d-flex align-items-center">
+                                        <i class="fas fa-user-graduate fs-4 me-3 text-success"></i>
+                                        <h5 class="mb-0">Student</h5>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Login Form -->
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <div id="welcomeMessage" class="text-center">
+                            <h2 class="mb-4">Welcome</h2>
+                            <p class="text-muted">Please select your role from the left to proceed with login.</p>
+                        </div>
+                        
+                        <div id="loginForm" class="login-section">
+                            <h2 class="text-center mb-4">Login as <span id="userTypeDisplay"></span></h2>
+                            <form onsubmit="return false;">
+                                <div class="mb-3">
+                                    <label for="userid" class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="userid" placeholder="Enter your username">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password" placeholder="Enter your password">
+                                </div>
+                                <div class="d-grid">
+                                    <button class="btn btn-primary" onclick="sendJSON()">Login</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://kit.fontawesome.com/your-kit-code.js"></script>
+    <script>
+        let currentUserType = '';
+
+        function showLogin(userType) {
+            currentUserType = userType;
+            document.getElementById('welcomeMessage').style.display = 'none';
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('userTypeDisplay').textContent = userType;
+        }
+
+        function sendJSON() {
+            let userid = document.querySelector('#userid');
+            let password = document.querySelector('#password');
+            
+            let xhr = new XMLHttpRequest();
+            let url = "/" + currentUserType + "/afterlogin";
+            
+            xhr.open("POST", url, true);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        window.location = '/' + currentUserType + '/' + userid.value;
+                    } else {
+                        window.location = window.location.href;
+                    }
+                }
+            };
+            
+            var data = JSON.stringify({
+                "userid": userid.value,
+                "password": password.value
+            });
+            
+            xhr.send(data);
+        }
+    </script>
+</body>
+</html>
